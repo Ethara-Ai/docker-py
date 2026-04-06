@@ -106,7 +106,7 @@ class DockerClient:
         An object for managing configs on the server. See the
         :doc:`configs documentation <configs>` for full details.
         """
-        return ConfigCollection(client=self)
+        pass
 
     @property
     def containers(self):
@@ -114,7 +114,7 @@ class DockerClient:
         An object for managing containers on the server. See the
         :doc:`containers documentation <containers>` for full details.
         """
-        return ContainerCollection(client=self)
+        pass
 
     @property
     def images(self):
@@ -122,7 +122,7 @@ class DockerClient:
         An object for managing images on the server. See the
         :doc:`images documentation <images>` for full details.
         """
-        return ImageCollection(client=self)
+        pass
 
     @property
     def networks(self):
@@ -130,7 +130,7 @@ class DockerClient:
         An object for managing networks on the server. See the
         :doc:`networks documentation <networks>` for full details.
         """
-        return NetworkCollection(client=self)
+        pass
 
     @property
     def nodes(self):
@@ -138,7 +138,7 @@ class DockerClient:
         An object for managing nodes on the server. See the
         :doc:`nodes documentation <nodes>` for full details.
         """
-        return NodeCollection(client=self)
+        pass
 
     @property
     def plugins(self):
@@ -146,7 +146,7 @@ class DockerClient:
         An object for managing plugins on the server. See the
         :doc:`plugins documentation <plugins>` for full details.
         """
-        return PluginCollection(client=self)
+        pass
 
     @property
     def secrets(self):
@@ -154,7 +154,7 @@ class DockerClient:
         An object for managing secrets on the server. See the
         :doc:`secrets documentation <secrets>` for full details.
         """
-        return SecretCollection(client=self)
+        pass
 
     @property
     def services(self):
@@ -162,7 +162,7 @@ class DockerClient:
         An object for managing services on the server. See the
         :doc:`services documentation <services>` for full details.
         """
-        return ServiceCollection(client=self)
+        pass
 
     @property
     def swarm(self):
@@ -170,7 +170,7 @@ class DockerClient:
         An object for managing a swarm on the server. See the
         :doc:`swarm documentation <swarm>` for full details.
         """
-        return Swarm(client=self)
+        pass
 
     @property
     def volumes(self):
@@ -178,7 +178,7 @@ class DockerClient:
         An object for managing volumes on the server. See the
         :doc:`volumes documentation <volumes>` for full details.
         """
-        return VolumeCollection(client=self)
+        pass
 
     # Top-level methods
     def events(self, *args, **kwargs):

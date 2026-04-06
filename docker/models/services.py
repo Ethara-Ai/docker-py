@@ -13,7 +13,7 @@ class Service(Model):
     @property
     def name(self):
         """The service's name."""
-        return self.attrs['Spec']['Name']
+        pass
 
     @property
     def version(self):
@@ -22,7 +22,7 @@ class Service(Model):
         server, the :py:meth:`update` function will not work and you will
         need to call :py:meth:`reload` before calling it again.
         """
-        return self.attrs.get('Version').get('Index')
+        pass
 
     def remove(self):
         """
@@ -32,7 +32,7 @@ class Service(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.remove_service(self.id)
+        pass
 
     def tasks(self, filters=None):
         """
@@ -50,10 +50,7 @@ class Service(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if filters is None:
-            filters = {}
-        filters['service'] = self.id
-        return self.client.api.tasks(filters=filters)
+        pass
 
     def update(self, **kwargs):
         """
@@ -108,10 +105,7 @@ class Service(Model):
         Returns:
             generator: Logs for the service.
         """
-        is_tty = self.attrs['Spec']['TaskTemplate']['ContainerSpec'].get(
-            'TTY', False
-        )
-        return self.client.api.service_logs(self.id, is_tty=is_tty, **kwargs)
+        pass
 
     def scale(self, replicas):
         """
@@ -123,14 +117,7 @@ class Service(Model):
         Returns:
             bool: ``True`` if successful.
         """
-
-        if 'Global' in self.attrs['Spec']['Mode'].keys():
-            raise InvalidArgument('Cannot scale a global container')
-
-        service_mode = ServiceMode('replicated', replicas)
-        return self.client.api.update_service(self.id, self.version,
-                                              mode=service_mode,
-                                              fetch_current_spec=True)
+        pass
 
     def force_update(self):
         """
@@ -139,8 +126,7 @@ class Service(Model):
         Returns:
             bool: ``True`` if successful.
         """
-
-        return self.update(force_update=True, fetch_current_spec=True)
+        pass
 
 
 class ServiceCollection(Collection):
@@ -229,11 +215,7 @@ class ServiceCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        kwargs['image'] = image
-        kwargs['command'] = command
-        create_kwargs = _get_create_service_kwargs('create', kwargs)
-        service_id = self.client.api.create_service(**create_kwargs)
-        return self.get(service_id)
+        pass
 
     def get(self, service_id, insert_defaults=None):
         """
@@ -278,10 +260,7 @@ class ServiceCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return [
-            self.prepare_model(s)
-            for s in self.client.api.services(**kwargs)
-        ]
+        pass
 
 
 # kwargs to copy straight over to ContainerSpec

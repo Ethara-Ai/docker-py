@@ -376,75 +376,23 @@ class APIClient(
     def _multiplexed_buffer_helper(self, response):
         """A generator of multiplexed data blocks read from a buffered
         response."""
-        buf = self._result(response, binary=True)
-        buf_length = len(buf)
-        walker = 0
-        while True:
-            if buf_length - walker < STREAM_HEADER_SIZE_BYTES:
-                break
-            header = buf[walker:walker + STREAM_HEADER_SIZE_BYTES]
-            _, length = struct.unpack_from('>BxxxL', header)
-            start = walker + STREAM_HEADER_SIZE_BYTES
-            end = start + length
-            walker = end
-            yield buf[start:end]
+        pass
 
     def _multiplexed_response_stream_helper(self, response):
         """A generator of multiplexed data blocks coming from a response
         stream."""
-
-        # Disable timeout on the underlying socket to prevent
-        # Read timed out(s) for long running processes
-        socket = self._get_raw_response_socket(response)
-        self._disable_socket_timeout(socket)
-
-        while True:
-            header = response.raw.read(STREAM_HEADER_SIZE_BYTES)
-            if not header:
-                break
-            _, length = struct.unpack('>BxxxL', header)
-            if not length:
-                continue
-            data = response.raw.read(length)
-            if not data:
-                break
-            yield data
+        pass
 
     def _stream_raw_result(self, response, chunk_size=1, decode=True):
         ''' Stream result for TTY-enabled container and raw binary data'''
-        self._raise_for_status(response)
-
-        # Disable timeout on the underlying socket to prevent
-        # Read timed out(s) for long running processes
-        socket = self._get_raw_response_socket(response)
-        self._disable_socket_timeout(socket)
-
-        yield from response.iter_content(chunk_size, decode)
+        pass
 
     def _read_from_socket(self, response, stream, tty=True, demux=False):
         """Consume all data from the socket, close the response and return the
         data. If stream=True, then a generator is returned instead and the
         caller is responsible for closing the response.
         """
-        socket = self._get_raw_response_socket(response)
-
-        gen = frames_iter(socket, tty)
-
-        if demux:
-            # The generator will output tuples (stdout, stderr)
-            gen = (demux_adaptor(*frame) for frame in gen)
-        else:
-            # The generator will output strings
-            gen = (data for (_, data) in gen)
-
-        if stream:
-            return gen
-        else:
-            try:
-                # Wait for all frames, concatenate them, and return the result
-                return consume_socket_output(gen, demux=demux)
-            finally:
-                response.close()
+        pass
 
     def _disable_socket_timeout(self, socket):
         """ Depending on the combination of python version and whether we're
@@ -457,22 +405,7 @@ class APIClient(
         you run the risk of changing a socket that was non-blocking to
         blocking, for example when using gevent.
         """
-        sockets = [socket, getattr(socket, '_sock', None)]
-
-        for s in sockets:
-            if not hasattr(s, 'settimeout'):
-                continue
-
-            timeout = -1
-
-            if hasattr(s, 'gettimeout'):
-                timeout = s.gettimeout()
-
-            # Don't change the timeout if it is already disabled.
-            if timeout is None or timeout == 0.0:
-                continue
-
-            s.settimeout(None)
+        pass
 
     @check_resource('container')
     def _check_is_tty(self, container):
@@ -527,6 +460,4 @@ class APIClient(
         Returns:
             None
         """
-        self._auth_configs = auth.load_config(
-            dockercfg_path, credstore_env=self.credstore_env
-        )
+        pass

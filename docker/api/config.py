@@ -19,22 +19,7 @@ class ConfigApiMixin:
 
             Returns (dict): ID of the newly created config
         """
-        if not isinstance(data, bytes):
-            data = data.encode('utf-8')
-
-        data = base64.b64encode(data)
-        data = data.decode('ascii')
-        body = {
-            'Data': data,
-            'Name': name,
-            'Labels': labels,
-            'Templating': templating
-        }
-
-        url = self._url('/configs/create')
-        return self._result(
-            self._post_json(url, data=body), True
-        )
+        pass
 
     @utils.minimum_version('1.30')
     @utils.check_resource('id')
@@ -69,10 +54,7 @@ class ConfigApiMixin:
                 :py:class:`docker.errors.NotFound`
                     if no config with that ID exists
         """
-        url = self._url('/configs/{0}', id)
-        res = self._delete(url)
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.30')
     def configs(self, filters=None):
@@ -85,8 +67,4 @@ class ConfigApiMixin:
 
             Returns (list): A list of configs
         """
-        url = self._url('/configs')
-        params = {}
-        if filters:
-            params['filters'] = utils.convert_filters(filters)
-        return self._result(self._get(url, params=params), True)
+        pass

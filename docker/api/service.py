@@ -147,46 +147,7 @@ class ServiceApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        _check_api_features(
-            self._version, task_template, update_config, endpoint_spec,
-            rollback_config
-        )
-
-        url = self._url('/services/create')
-        headers = {}
-        image = task_template.get('ContainerSpec', {}).get('Image', None)
-        if image is None:
-            raise errors.DockerException(
-                'Missing mandatory Image key in ContainerSpec'
-            )
-        if mode and not isinstance(mode, dict):
-            mode = ServiceMode(mode)
-
-        registry, repo_name = auth.resolve_repository_name(image)
-        auth_header = auth.get_config_header(self, registry)
-        if auth_header:
-            headers['X-Registry-Auth'] = auth_header
-        if utils.version_lt(self._version, '1.25'):
-            networks = networks or task_template.pop('Networks', None)
-        data = {
-            'Name': name,
-            'Labels': labels,
-            'TaskTemplate': task_template,
-            'Mode': mode,
-            'Networks': utils.convert_service_networks(networks),
-            'EndpointSpec': endpoint_spec
-        }
-
-        if update_config is not None:
-            data['UpdateConfig'] = update_config
-
-        if rollback_config is not None:
-            data['RollbackConfig'] = rollback_config
-
-        return self._result(
-            self._post_json(url, data=data, headers=headers), True
-        )
+        pass
 
     @utils.minimum_version('1.24')
     @utils.check_resource('service')
@@ -234,8 +195,7 @@ class ServiceApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url('/tasks/{0}', task)
-        return self._result(self._get(url), True)
+        pass
 
     @utils.minimum_version('1.24')
     @utils.check_resource('service')
@@ -253,11 +213,7 @@ class ServiceApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        url = self._url('/services/{0}', service)
-        resp = self._delete(url)
-        self._raise_for_status(resp)
-        return True
+        pass
 
     @utils.minimum_version('1.24')
     def services(self, filters=None, status=None):
@@ -278,17 +234,7 @@ class ServiceApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {
-            'filters': utils.convert_filters(filters) if filters else None
-        }
-        if status is not None:
-            if utils.version_lt(self._version, '1.41'):
-                raise errors.InvalidVersion(
-                    'status is not supported in API version < 1.41'
-                )
-            params['status'] = status
-        url = self._url('/services')
-        return self._result(self._get(url, params=params), True)
+        pass
 
     @utils.minimum_version('1.25')
     @utils.check_resource('service')
@@ -322,23 +268,7 @@ class ServiceApiMixin:
 
             Returns (generator): Logs for the service.
         """
-        params = {
-            'details': details,
-            'follow': follow,
-            'stdout': stdout,
-            'stderr': stderr,
-            'since': since,
-            'timestamps': timestamps,
-            'tail': tail
-        }
-
-        url = self._url('/services/{0}/logs', service)
-        res = self._get(url, params=params, stream=True)
-        if is_tty is None:
-            is_tty = self.inspect_service(
-                service
-            )['Spec']['TaskTemplate']['ContainerSpec'].get('TTY', False)
-        return self._get_result_tty(True, res, is_tty)
+        pass
 
     @utils.minimum_version('1.24')
     def tasks(self, filters=None):
@@ -357,12 +287,7 @@ class ServiceApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        params = {
-            'filters': utils.convert_filters(filters) if filters else None
-        }
-        url = self._url('/tasks')
-        return self._result(self._get(url, params=params), True)
+        pass
 
     @utils.minimum_version('1.24')
     @utils.check_resource('service')

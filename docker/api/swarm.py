@@ -78,7 +78,7 @@ class SwarmApiMixin:
             Returns:
                 A ``dict`` containing an ``UnlockKey`` member
         """
-        return self._result(self._get(self._url('/swarm/unlockkey')), True)
+        pass
 
     @utils.minimum_version('1.24')
     def init_swarm(self, advertise_addr=None, listen_addr='0.0.0.0:2377',
@@ -128,56 +128,7 @@ class SwarmApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        url = self._url('/swarm/init')
-        if swarm_spec is not None and not isinstance(swarm_spec, dict):
-            raise TypeError('swarm_spec must be a dictionary')
-
-        if default_addr_pool is not None:
-            if utils.version_lt(self._version, '1.39'):
-                raise errors.InvalidVersion(
-                    'Address pool is only available for API version >= 1.39'
-                )
-            # subnet_size becomes 0 if not set with default_addr_pool
-            if subnet_size is None:
-                subnet_size = DEFAULT_SWARM_SUBNET_SIZE
-
-        if subnet_size is not None:
-            if utils.version_lt(self._version, '1.39'):
-                raise errors.InvalidVersion(
-                    'Subnet size is only available for API version >= 1.39'
-                )
-            # subnet_size is ignored if set without default_addr_pool
-            if default_addr_pool is None:
-                default_addr_pool = DEFAULT_SWARM_ADDR_POOL
-
-        data = {
-            'AdvertiseAddr': advertise_addr,
-            'ListenAddr': listen_addr,
-            'DefaultAddrPool': default_addr_pool,
-            'SubnetSize': subnet_size,
-            'ForceNewCluster': force_new_cluster,
-            'Spec': swarm_spec,
-        }
-
-        if data_path_addr is not None:
-            if utils.version_lt(self._version, '1.30'):
-                raise errors.InvalidVersion(
-                    'Data address path is only available for '
-                    'API version >= 1.30'
-                )
-            data['DataPathAddr'] = data_path_addr
-
-        if data_path_port is not None:
-            if utils.version_lt(self._version, '1.40'):
-                raise errors.InvalidVersion(
-                    'Data path port is only available for '
-                    'API version >= 1.40'
-                )
-            data['DataPathPort'] = data_path_port
-
-        response = self._post_json(url, data=data)
-        return self._result(response, json=True)
+        pass
 
     @utils.minimum_version('1.24')
     def inspect_swarm(self):
@@ -191,8 +142,7 @@ class SwarmApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url('/swarm')
-        return self._result(self._get(url), True)
+        pass
 
     @utils.check_resource('node_id')
     @utils.minimum_version('1.24')
@@ -280,17 +230,7 @@ class SwarmApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url('/swarm/leave')
-        response = self._post(url, params={'force': force})
-        # Ignore "this node is not part of a swarm" error
-        if force and response.status_code == http_client.NOT_ACCEPTABLE:
-            return True
-        # FIXME: Temporary workaround for 1.13.0-rc bug
-        # https://github.com/docker/docker/issues/29192
-        if force and response.status_code == http_client.SERVICE_UNAVAILABLE:
-            return True
-        self._raise_for_status(response)
-        return True
+        pass
 
     @utils.minimum_version('1.24')
     def nodes(self, filters=None):
@@ -309,12 +249,7 @@ class SwarmApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url('/nodes')
-        params = {}
-        if filters:
-            params['filters'] = utils.convert_filters(filters)
-
-        return self._result(self._get(url, params=params), True)
+        pass
 
     @utils.check_resource('node_id')
     @utils.minimum_version('1.24')
@@ -335,13 +270,7 @@ class SwarmApiMixin:
         Returns:
             `True` if the request was successful.
         """
-        url = self._url('/nodes/{0}', node_id)
-        params = {
-            'force': force
-        }
-        res = self._delete(url, params=params)
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.24')
     def unlock_swarm(self, key):
@@ -368,16 +297,7 @@ class SwarmApiMixin:
                 >>> client.unlock_swarm(key)
 
         """
-        if isinstance(key, dict):
-            if 'UnlockKey' not in key:
-                raise errors.InvalidArgument('Invalid unlock key format')
-        else:
-            key = {'UnlockKey': key}
-
-        url = self._url('/swarm/unlock')
-        res = self._post_json(url, data=key)
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.24')
     def update_node(self, node_id, version, node_spec=None):

@@ -21,7 +21,7 @@ class Secret(Model):
             :py:class:`docker.errors.APIError`
                 If secret failed to remove.
         """
-        return self.client.api.remove_secret(self.id)
+        pass
 
 
 class SecretCollection(Collection):
@@ -66,5 +66,4 @@ class SecretCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        resp = self.client.api.secrets(**kwargs)
-        return [self.prepare_model(obj) for obj in resp]
+        pass

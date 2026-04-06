@@ -91,12 +91,11 @@ class LogConfig(DictType):
         """ Set a the value for ``key`` to ``value`` inside the ``config``
             dict.
         """
-        self.config[key] = value
+        pass
 
     def unset_config(self, key):
         """ Remove the ``key`` property from the ``config`` dict. """
-        if key in self.config:
-            del self.config[key]
+        pass
 
 
 class Ulimit(DictType):

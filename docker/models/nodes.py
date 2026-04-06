@@ -12,7 +12,7 @@ class Node(Model):
         server, the :py:meth:`update` function will not work and you will
         need to call :py:meth:`reload` before calling it again.
         """
-        return self.attrs.get('Version').get('Index')
+        pass
 
     def update(self, node_spec):
         """
@@ -58,7 +58,7 @@ class Node(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.remove_node(self.id, force=force)
+        pass
 
 
 class NodeCollection(Collection):
@@ -101,7 +101,4 @@ class NodeCollection(Collection):
 
             >>> client.nodes.list(filters={'role': 'manager'})
         """
-        return [
-            self.prepare_model(n)
-            for n in self.client.api.nodes(*args, **kwargs)
-        ]
+        pass

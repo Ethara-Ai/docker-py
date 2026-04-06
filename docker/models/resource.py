@@ -30,22 +30,21 @@ class Model:
         """
         The ID of the object.
         """
-        return self.attrs.get(self.id_attribute)
+        pass
 
     @property
     def short_id(self):
         """
         The ID of the object, truncated to 12 characters.
         """
-        return self.id[:12]
+        pass
 
     def reload(self):
         """
         Load this object from the server again and update ``attrs`` with the
         new data.
         """
-        new_model = self.collection.get(self.id)
-        self.attrs = new_model.attrs
+        pass
 
 
 class Collection:

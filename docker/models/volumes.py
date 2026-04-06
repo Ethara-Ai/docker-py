@@ -9,7 +9,7 @@ class Volume(Model):
     @property
     def name(self):
         """The name of the volume."""
-        return self.attrs['Name']
+        pass
 
     def remove(self, force=False):
         """
@@ -22,7 +22,7 @@ class Volume(Model):
             :py:class:`docker.errors.APIError`
                 If volume failed to remove.
         """
-        return self.client.api.remove_volume(self.id, force=force)
+        pass
 
 
 class VolumeCollection(Collection):
@@ -54,8 +54,7 @@ class VolumeCollection(Collection):
                     labels={"key": "value"})
 
         """
-        obj = self.client.api.create_volume(name, **kwargs)
-        return self.prepare_model(obj)
+        pass
 
     def get(self, volume_id):
         """
@@ -89,10 +88,7 @@ class VolumeCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        resp = self.client.api.volumes(**kwargs)
-        if not resp.get('Volumes'):
-            return []
-        return [self.prepare_model(obj) for obj in resp['Volumes']]
+        pass
 
     def prune(self, filters=None):
         return self.client.api.prune_volumes(filters=filters)

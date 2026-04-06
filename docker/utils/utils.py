@@ -404,8 +404,7 @@ def convert_filters(filters):
 
 def datetime_to_timestamp(dt):
     """Convert a datetime to a Unix timestamp"""
-    delta = dt.astimezone(timezone.utc) - datetime(1970, 1, 1, tzinfo=timezone.utc)
-    return delta.seconds + delta.days * 24 * 3600
+    pass
 
 
 def parse_bytes(s):
@@ -460,27 +459,7 @@ def parse_env_file(env_file):
     Reads a line-separated environment file.
     The format of each line should be "key=value".
     """
-    environment = {}
-
-    with open(env_file) as f:
-        for line in f:
-
-            if line[0] == '#':
-                continue
-
-            line = line.strip()
-            if not line:
-                continue
-
-            parse_line = line.split('=', 1)
-            if len(parse_line) == 2:
-                k, v = parse_line
-                environment[k] = v
-            else:
-                raise errors.DockerException(
-                    f'Invalid line in environment file {env_file}:\n{line}')
-
-    return environment
+    pass
 
 
 def split_command(command):

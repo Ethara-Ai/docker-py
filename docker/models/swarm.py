@@ -28,7 +28,7 @@ class Swarm(Model):
         server, the :py:meth:`update` function will not work and you will
         need to call :py:meth:`reload` before calling it again.
         """
-        return self.attrs.get('Version').get('Index')
+        pass
 
     def get_unlock_key(self):
         return self.client.api.get_unlock_key()
@@ -119,19 +119,7 @@ class Swarm(Model):
             )
 
         """
-        init_kwargs = {
-            'advertise_addr': advertise_addr,
-            'listen_addr': listen_addr,
-            'force_new_cluster': force_new_cluster,
-            'default_addr_pool': default_addr_pool,
-            'subnet_size': subnet_size,
-            'data_path_addr': data_path_addr,
-            'data_path_port': data_path_port,
-        }
-        init_kwargs['swarm_spec'] = self.client.api.create_swarm_spec(**kwargs)
-        node_id = self.client.api.init_swarm(**init_kwargs)
-        self.reload()
-        return node_id
+        pass
 
     def join(self, *args, **kwargs):
         return self.client.api.join_swarm(*args, **kwargs)
@@ -150,7 +138,7 @@ class Swarm(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        self.attrs = self.client.api.inspect_swarm()
+        pass
 
     def unlock(self, key):
         return self.client.api.unlock_swarm(key)

@@ -37,45 +37,7 @@ class ExecApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        if environment is not None and utils.version_lt(self._version, '1.25'):
-            raise errors.InvalidVersion(
-                'Setting environment for exec is not supported in API < 1.25'
-            )
-
-        if isinstance(cmd, str):
-            cmd = utils.split_command(cmd)
-
-        if isinstance(environment, dict):
-            environment = utils.utils.format_environment(environment)
-
-        data = {
-            'Container': container,
-            'User': user,
-            'Privileged': privileged,
-            'Tty': tty,
-            'AttachStdin': stdin,
-            'AttachStdout': stdout,
-            'AttachStderr': stderr,
-            'Cmd': cmd,
-            'Env': environment,
-        }
-
-        if workdir is not None:
-            if utils.version_lt(self._version, '1.35'):
-                raise errors.InvalidVersion(
-                    'workdir is not supported for API version < 1.35'
-                )
-            data['WorkingDir'] = workdir
-
-        if detach_keys:
-            data['detachKeys'] = detach_keys
-        elif 'detachKeys' in self._general_configs:
-            data['detachKeys'] = self._general_configs['detachKeys']
-
-        url = self._url('/containers/{0}/exec', container)
-        res = self._post_json(url, data=data)
-        return self._result(res, True)
+        pass
 
     def exec_inspect(self, exec_id):
         """
@@ -91,10 +53,7 @@ class ExecApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if isinstance(exec_id, dict):
-            exec_id = exec_id.get('Id')
-        res = self._get(self._url("/exec/{0}/json", exec_id))
-        return self._result(res, True)
+        pass
 
     def exec_resize(self, exec_id, height=None, width=None):
         """
@@ -105,14 +64,7 @@ class ExecApiMixin:
             height (int): Height of tty session
             width (int): Width of tty session
         """
-
-        if isinstance(exec_id, dict):
-            exec_id = exec_id.get('Id')
-
-        params = {'h': height, 'w': width}
-        url = self._url("/exec/{0}/resize", exec_id)
-        res = self._post(url, params=params)
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('exec_id')
     def exec_start(self, exec_id, detach=False, tty=False, stream=False,
@@ -143,34 +95,4 @@ class ExecApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        # we want opened socket if socket == True
-
-        data = {
-            'Tty': tty,
-            'Detach': detach
-        }
-
-        headers = {} if detach else {
-            'Connection': 'Upgrade',
-            'Upgrade': 'tcp'
-        }
-
-        res = self._post_json(
-            self._url('/exec/{0}/start', exec_id),
-            headers=headers,
-            data=data,
-            stream=True
-        )
-        if detach:
-            try:
-                return self._result(res)
-            finally:
-                res.close()
-        if socket:
-            return self._get_raw_response_socket(res)
-
-        output = self._read_from_socket(res, stream, tty=tty, demux=demux)
-        if stream:
-            return CancellableStream(output, res)
-        else:
-            return output
+        pass

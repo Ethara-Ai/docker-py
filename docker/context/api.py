@@ -50,24 +50,7 @@ class ContextAPI:
             }
         }
         """
-        if not name:
-            raise errors.MissingContextParameter("name")
-        if name == "default":
-            raise errors.ContextException(
-                '"default" is a reserved context name')
-        ctx = Context.load_context(name)
-        if ctx:
-            raise errors.ContextAlreadyExists(name)
-        endpoint = "docker"
-        if orchestrator and orchestrator != "swarm":
-            endpoint = orchestrator
-        ctx = Context(name, orchestrator)
-        ctx.set_endpoint(
-            endpoint, host, tls_cfg,
-            skip_tls_verify=skip_tls_verify,
-            def_namespace=default_namespace)
-        ctx.save()
-        return ctx
+        pass
 
     @classmethod
     def get_context(cls, name=None):
@@ -91,11 +74,7 @@ class ContextAPI:
             }
         }
         """
-        if not name:
-            name = get_current_context_name()
-        if name == "default":
-            return cls.DEFAULT_CONTEXT
-        return Context.load_context(name)
+        pass
 
     @classmethod
     def contexts(cls):
@@ -106,23 +85,7 @@ class ContextAPI:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        names = []
-        for dirname, dirnames, fnames in os.walk(get_meta_dir()):
-            for filename in fnames + dirnames:
-                if filename == METAFILE:
-                    try:
-                        data = json.load(
-                            open(os.path.join(dirname, filename)))
-                        names.append(data["Name"])
-                    except Exception as e:
-                        raise errors.ContextException(
-                            f"Failed to load metafile {filename}: {e}",
-                        ) from e
-
-        contexts = [cls.DEFAULT_CONTEXT]
-        for name in names:
-            contexts.append(Context.load_context(name))
-        return contexts
+        pass
 
     @classmethod
     def get_current_context(cls):
@@ -130,7 +93,7 @@ class ContextAPI:
         Returns:
             (Context): current context object.
         """
-        return cls.get_context()
+        pass
 
     @classmethod
     def set_current_context(cls, name="default"):
@@ -164,17 +127,7 @@ class ContextAPI:
         >>> ContextAPI.remove_context(name='test')
         >>>
         """
-        if not name:
-            raise errors.MissingContextParameter("name")
-        if name == "default":
-            raise errors.ContextException(
-                'context "default" cannot be removed')
-        ctx = Context.load_context(name)
-        if not ctx:
-            raise errors.ContextNotFound(name)
-        if name == get_current_context_name():
-            write_context_name_to_docker_config(None)
-        ctx.remove()
+        pass
 
     @classmethod
     def inspect_context(cls, name="default"):
@@ -195,12 +148,4 @@ class ContextAPI:
         >>> ContextAPI.remove_context(name='test')
         >>>
         """
-        if not name:
-            raise errors.MissingContextParameter("name")
-        if name == "default":
-            return cls.DEFAULT_CONTEXT()
-        ctx = Context.load_context(name)
-        if not ctx:
-            raise errors.ContextNotFound(name)
-
-        return ctx()
+        pass

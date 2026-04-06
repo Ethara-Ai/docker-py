@@ -43,28 +43,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {
-            'logs': logs and 1 or 0,
-            'stdout': stdout and 1 or 0,
-            'stderr': stderr and 1 or 0,
-            'stream': stream and 1 or 0
-        }
-
-        headers = {
-            'Connection': 'Upgrade',
-            'Upgrade': 'tcp'
-        }
-
-        u = self._url("/containers/{0}/attach", container)
-        response = self._post(u, headers=headers, params=params, stream=True)
-
-        output = self._read_from_socket(
-            response, stream, self._check_is_tty(container), demux=demux)
-
-        if stream:
-            return CancellableStream(output, response)
-        else:
-            return output
+        pass
 
     @utils.check_resource('container')
     def attach_socket(self, container, params=None, ws=False):
@@ -83,33 +62,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if params is None:
-            params = {
-                'stdout': 1,
-                'stderr': 1,
-                'stream': 1
-            }
-
-        if 'detachKeys' not in params \
-                and 'detachKeys' in self._general_configs:
-
-            params['detachKeys'] = self._general_configs['detachKeys']
-
-        if ws:
-            return self._attach_websocket(container, params)
-
-        headers = {
-            'Connection': 'Upgrade',
-            'Upgrade': 'tcp'
-        }
-
-        u = self._url("/containers/{0}/attach", container)
-        return self._get_raw_response_socket(
-            self.post(
-                u, None, params=self._attach_params(params), stream=True,
-                headers=headers
-            )
-        )
+        pass
 
     @utils.check_resource('container')
     def commit(self, container, repository=None, tag=None, message=None,
@@ -135,19 +88,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {
-            'container': container,
-            'repo': repository,
-            'tag': tag,
-            'comment': message,
-            'author': author,
-            'pause': pause,
-            'changes': changes
-        }
-        u = self._url("/commit")
-        return self._result(
-            self._post_json(u, data=conf, params=params), json=True
-        )
+        pass
 
     def containers(self, quiet=False, all=False, trunc=False, latest=False,
                    since=None, before=None, limit=-1, size=False,
@@ -198,25 +139,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {
-            'limit': 1 if latest else limit,
-            'all': 1 if all else 0,
-            'size': 1 if size else 0,
-            'trunc_cmd': 1 if trunc else 0,
-            'since': since,
-            'before': before
-        }
-        if filters:
-            params['filters'] = utils.convert_filters(filters)
-        u = self._url("/containers/json")
-        res = self._result(self._get(u, params=params), True)
-
-        if quiet:
-            return [{'Id': x['Id']} for x in res]
-        if trunc:
-            for x in res:
-                x['Id'] = x['Id'][:12]
-        return res
+        pass
 
     def create_container(self, image, command=None, hostname=None, user=None,
                          detach=False, stdin_open=False, tty=False, ports=None,
@@ -418,26 +341,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if isinstance(volumes, str):
-            volumes = [volumes, ]
-
-        if isinstance(environment, dict):
-            environment = utils.utils.format_environment(environment)
-
-        if use_config_proxy:
-            environment = self._proxy_configs.inject_proxy_environment(
-                environment
-            ) or None
-
-        config = self.create_container_config(
-            image, command, hostname, user, detach, stdin_open, tty,
-            ports, environment, volumes,
-            network_disabled, entrypoint, working_dir, domainname,
-            host_config, mac_address, labels,
-            stop_signal, networking_config, healthcheck,
-            stop_timeout, runtime
-        )
-        return self.create_container_from_config(config, name, platform)
+        pass
 
     def create_container_config(self, *args, **kwargs):
         return ContainerConfig(self._version, *args, **kwargs)
@@ -606,15 +510,7 @@ class ContainerApiMixin:
             'VolumesFrom': ['nostalgic_newton'], 'PublishAllPorts': False}
 
 """
-        if not kwargs:
-            kwargs = {}
-        if 'version' in kwargs:
-            raise TypeError(
-                "create_host_config() got an unexpected "
-                "keyword argument 'version'"
-            )
-        kwargs['version'] = self._version
-        return HostConfig(*args, **kwargs)
+        pass
 
     def create_networking_config(self, *args, **kwargs):
         """
@@ -640,7 +536,7 @@ class ContainerApiMixin:
             )
 
         """
-        return NetworkingConfig(*args, **kwargs)
+        pass
 
     def create_endpoint_config(self, *args, **kwargs):
         """
@@ -676,7 +572,7 @@ class ContainerApiMixin:
             )
 
         """
-        return EndpointConfig(self._version, *args, **kwargs)
+        pass
 
     @utils.check_resource('container')
     def diff(self, container):
@@ -694,9 +590,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self._result(
-            self._get(self._url("/containers/{0}/changes", container)), True
-        )
+        pass
 
     @utils.check_resource('container')
     def export(self, container, chunk_size=DEFAULT_DATA_CHUNK_SIZE):
@@ -716,10 +610,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        res = self._get(
-            self._url("/containers/{0}/export", container), stream=True
-        )
-        return self._stream_raw_result(res, chunk_size, False)
+        pass
 
     @utils.check_resource('container')
     def get_archive(self, container, path, chunk_size=DEFAULT_DATA_CHUNK_SIZE,
@@ -757,22 +648,7 @@ class ContainerApiMixin:
             ...    f.write(chunk)
             >>> f.close()
         """
-        params = {
-            'path': path
-        }
-        headers = {
-            "Accept-Encoding": "gzip, deflate"
-        } if encode_stream else {
-            "Accept-Encoding": "identity"
-        }
-        url = self._url('/containers/{0}/archive', container)
-        res = self._get(url, params=params, stream=True, headers=headers)
-        self._raise_for_status(res)
-        encoded_stat = res.headers.get('x-docker-container-path-stat')
-        return (
-            self._stream_raw_result(res, chunk_size, False),
-            utils.decode_json_header(encoded_stat) if encoded_stat else None
-        )
+        pass
 
     @utils.check_resource('container')
     def inspect_container(self, container):
@@ -807,15 +683,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url("/containers/{0}/kill", container)
-        params = {}
-        if signal is not None:
-            if not isinstance(signal, str):
-                signal = int(signal)
-            params['signal'] = signal
-        res = self._post(url, params=params)
-
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('container')
     def logs(self, container, stdout=True, stderr=True, stream=False,
@@ -850,55 +718,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if follow is None:
-            follow = stream
-        params = {'stderr': stderr and 1 or 0,
-                  'stdout': stdout and 1 or 0,
-                  'timestamps': timestamps and 1 or 0,
-                  'follow': follow and 1 or 0,
-                  }
-        if tail != 'all' and (not isinstance(tail, int) or tail < 0):
-            tail = 'all'
-        params['tail'] = tail
-
-        if since is not None:
-            if isinstance(since, datetime):
-                params['since'] = utils.datetime_to_timestamp(since)
-            elif (isinstance(since, int) and since > 0):
-                params['since'] = since
-            elif (isinstance(since, float) and since > 0.0):
-                params['since'] = since
-            else:
-                raise errors.InvalidArgument(
-                    'since value should be datetime or positive int/float,'
-                    f' not {type(since)}'
-                )
-
-        if until is not None:
-            if utils.version_lt(self._version, '1.35'):
-                raise errors.InvalidVersion(
-                    'until is not supported for API version < 1.35'
-                )
-            if isinstance(until, datetime):
-                params['until'] = utils.datetime_to_timestamp(until)
-            elif (isinstance(until, int) and until > 0):
-                params['until'] = until
-            elif (isinstance(until, float) and until > 0.0):
-                params['until'] = until
-            else:
-                raise errors.InvalidArgument(
-                    f'until value should be datetime or positive int/float, '
-                    f'not {type(until)}'
-                )
-
-        url = self._url("/containers/{0}/logs", container)
-        res = self._get(url, params=params, stream=stream)
-        output = self._get_result(container, stream, res)
-
-        if stream:
-            return CancellableStream(output, res)
-        else:
-            return output
+        pass
 
     @utils.check_resource('container')
     def pause(self, container):
@@ -912,9 +732,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url('/containers/{0}/pause', container)
-        res = self._post(url)
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('container')
     def port(self, container, private_port):
@@ -944,27 +762,7 @@ class ContainerApiMixin:
                 >>> client.api.port('7174d6347063', 80)
                 [{'HostIp': '0.0.0.0', 'HostPort': '80'}]
         """
-        res = self._get(self._url("/containers/{0}/json", container))
-        self._raise_for_status(res)
-        json_ = res.json()
-        private_port = str(private_port)
-        h_ports = None
-
-        # Port settings is None when the container is running with
-        # network_mode=host.
-        port_settings = json_.get('NetworkSettings', {}).get('Ports')
-        if port_settings is None:
-            return None
-
-        if '/' in private_port:
-            return port_settings.get(private_port)
-
-        for protocol in ['tcp', 'udp', 'sctp']:
-            h_ports = port_settings.get(f"{private_port}/{protocol}")
-            if h_ports:
-                break
-
-        return h_ports
+        pass
 
     @utils.check_resource('container')
     def put_archive(self, container, path, data):
@@ -985,11 +783,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {'path': path}
-        url = self._url('/containers/{0}/archive', container)
-        res = self._put(url, params=params, data=data)
-        self._raise_for_status(res)
-        return res.status_code == 200
+        pass
 
     @utils.minimum_version('1.25')
     def prune_containers(self, filters=None):
@@ -1007,11 +801,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {}
-        if filters:
-            params['filters'] = utils.convert_filters(filters)
-        url = self._url('/containers/prune')
-        return self._result(self._post(url, params=params), True)
+        pass
 
     @utils.check_resource('container')
     def remove_container(self, container, v=False, link=False, force=False):
@@ -1030,11 +820,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {'v': v, 'link': link, 'force': force}
-        res = self._delete(
-            self._url("/containers/{0}", container), params=params
-        )
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('container')
     def rename(self, container, name):
@@ -1049,10 +835,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url("/containers/{0}/rename", container)
-        params = {'name': name}
-        res = self._post(url, params=params)
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('container')
     def resize(self, container, height, width):
@@ -1068,10 +851,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {'h': height, 'w': width}
-        url = self._url("/containers/{0}/resize", container)
-        res = self._post(url, params=params)
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('container')
     def restart(self, container, timeout=10):
@@ -1089,13 +869,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {'t': timeout}
-        url = self._url("/containers/{0}/restart", container)
-        conn_timeout = self.timeout
-        if conn_timeout is not None:
-            conn_timeout += timeout
-        res = self._post(url, params=params, timeout=conn_timeout)
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('container')
     def start(self, container, *args, **kwargs):
@@ -1125,15 +899,7 @@ class ContainerApiMixin:
             ...     command='/bin/sleep 30')
             >>> client.api.start(container=container.get('Id'))
         """
-        if args or kwargs:
-            raise errors.DeprecatedMethod(
-                'Providing configuration in the start() method is no longer '
-                'supported. Use the host_config param in create_container '
-                'instead.'
-            )
-        url = self._url("/containers/{0}/start", container)
-        res = self._post(url)
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('container')
     def stats(self, container, decode=None, stream=True, one_shot=None):
@@ -1157,31 +923,7 @@ class ContainerApiMixin:
                 If the server returns an error.
 
         """
-        url = self._url("/containers/{0}/stats", container)
-        params = {
-            'stream': stream
-        }
-        if one_shot is not None:
-            if utils.version_lt(self._version, '1.41'):
-                raise errors.InvalidVersion(
-                    'one_shot is not supported for API version < 1.41'
-                )
-            params['one-shot'] = one_shot
-        if stream:
-            if one_shot:
-                raise errors.InvalidArgument(
-                    'one_shot is only available in conjunction with '
-                    'stream=False'
-                )
-            return self._stream_helper(
-                self._get(url, stream=True, params=params), decode=decode
-            )
-        else:
-            if decode:
-                raise errors.InvalidArgument(
-                    "decode is only available in conjunction with stream=True"
-                )
-            return self._result(self._get(url, params=params), json=True)
+        pass
 
     @utils.check_resource('container')
     def stop(self, container, timeout=None):
@@ -1199,17 +941,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if timeout is None:
-            params = {}
-            timeout = 10
-        else:
-            params = {'t': timeout}
-        url = self._url("/containers/{0}/stop", container)
-        conn_timeout = self.timeout
-        if conn_timeout is not None:
-            conn_timeout += timeout
-        res = self._post(url, params=params, timeout=conn_timeout)
-        self._raise_for_status(res)
+        pass
 
     @utils.check_resource('container')
     def top(self, container, ps_args=None):
@@ -1227,11 +959,7 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        u = self._url("/containers/{0}/top", container)
-        params = {}
-        if ps_args is not None:
-            params['ps_args'] = ps_args
-        return self._result(self._get(u, params=params), True)
+        pass
 
     @utils.check_resource('container')
     def unpause(self, container):
@@ -1241,9 +969,7 @@ class ContainerApiMixin:
         Args:
             container (str): The container to unpause
         """
-        url = self._url('/containers/{0}/unpause', container)
-        res = self._post(url)
-        self._raise_for_status(res)
+        pass
 
     @utils.minimum_version('1.22')
     @utils.check_resource('container')
@@ -1335,14 +1061,4 @@ class ContainerApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url("/containers/{0}/wait", container)
-        params = {}
-        if condition is not None:
-            if utils.version_lt(self._version, '1.30'):
-                raise errors.InvalidVersion(
-                    'wait condition is not supported for API version < 1.30'
-                )
-            params['condition'] = condition
-
-        res = self._post(url, timeout=timeout, params=params)
-        return self._result(res, True)
+        pass

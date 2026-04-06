@@ -46,13 +46,7 @@ def exclude_paths(root, patterns, dockerfile=None):
 
     All paths returned are relative to the root.
     """
-
-    if dockerfile is None:
-        dockerfile = 'Dockerfile'
-
-    patterns.append(f"!{dockerfile}")
-    pm = PatternMatcher(patterns)
-    return set(pm.walk(root))
+    pass
 
 
 def build_file_list(root):

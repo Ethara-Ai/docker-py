@@ -13,7 +13,7 @@ class Network(Model):
         """
         The name of the network.
         """
-        return self.attrs.get('Name')
+        pass
 
     @property
     def containers(self):
@@ -21,10 +21,7 @@ class Network(Model):
         The containers that are connected to the network, as a list of
         :py:class:`~docker.models.containers.Container` objects.
         """
-        return [
-            self.client.containers.get(cid) for cid in
-            (self.attrs.get('Containers') or {}).keys()
-        ]
+        pass
 
     def connect(self, container, *args, **kwargs):
         """
@@ -53,11 +50,7 @@ class Network(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if isinstance(container, Container):
-            container = container.id
-        return self.client.api.connect_container_to_network(
-            container, self.id, *args, **kwargs
-        )
+        pass
 
     def disconnect(self, container, *args, **kwargs):
         """
@@ -74,11 +67,7 @@ class Network(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if isinstance(container, Container):
-            container = container.id
-        return self.client.api.disconnect_container_from_network(
-            container, self.id, *args, **kwargs
-        )
+        pass
 
     def remove(self):
         """
@@ -88,7 +77,7 @@ class Network(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.remove_network(self.id)
+        pass
 
 
 class NetworkCollection(Collection):
@@ -153,8 +142,7 @@ class NetworkCollection(Collection):
                 )
 
         """
-        resp = self.client.api.create_network(name, *args, **kwargs)
-        return self.get(resp['Id'])
+        pass
 
     def get(self, network_id, *args, **kwargs):
         """
@@ -205,13 +193,7 @@ class NetworkCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        greedy = kwargs.pop('greedy', False)
-        resp = self.client.api.networks(*args, **kwargs)
-        networks = [self.prepare_model(item) for item in resp]
-        if greedy and version_gte(self.client.api._version, '1.28'):
-            for net in networks:
-                net.reload()
-        return networks
+        pass
 
     def prune(self, filters=None):
         return self.client.api.prune_networks(filters=filters)

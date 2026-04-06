@@ -14,21 +14,21 @@ class Plugin(Model):
         """
         The plugin's name.
         """
-        return self.attrs.get('Name')
+        pass
 
     @property
     def enabled(self):
         """
         Whether the plugin is enabled.
         """
-        return self.attrs.get('Enabled')
+        pass
 
     @property
     def settings(self):
         """
         A dictionary representing the plugin's configuration.
         """
-        return self.attrs.get('Settings')
+        pass
 
     def configure(self, options):
         """
@@ -41,8 +41,7 @@ class Plugin(Model):
                 :py:class:`docker.errors.APIError`
                     If the server returns an error.
         """
-        self.client.api.configure_plugin(self.name, options)
-        self.reload()
+        pass
 
     def disable(self, force=False):
         """
@@ -55,9 +54,7 @@ class Plugin(Model):
                 :py:class:`docker.errors.APIError`
                     If the server returns an error.
         """
-
-        self.client.api.disable_plugin(self.name, force)
-        self.reload()
+        pass
 
     def enable(self, timeout=0):
         """
@@ -70,8 +67,7 @@ class Plugin(Model):
                 :py:class:`docker.errors.APIError`
                     If the server returns an error.
         """
-        self.client.api.enable_plugin(self.name, timeout)
-        self.reload()
+        pass
 
     def push(self):
         """
@@ -84,7 +80,7 @@ class Plugin(Model):
                 :py:class:`docker.errors.APIError`
                     If the server returns an error.
         """
-        return self.client.api.push_plugin(self.name)
+        pass
 
     def remove(self, force=False):
         """
@@ -98,7 +94,7 @@ class Plugin(Model):
                 :py:class:`docker.errors.APIError`
                     If the server returns an error.
         """
-        return self.client.api.remove_plugin(self.name, force=force)
+        pass
 
     def upgrade(self, remote=None):
         """
@@ -112,20 +108,7 @@ class Plugin(Model):
             Returns:
                 A generator streaming the decoded API logs
         """
-        if self.enabled:
-            raise errors.DockerError(
-                'Plugin must be disabled before upgrading.'
-            )
-
-        if remote is None:
-            remote = self.name
-        privileges = self.client.api.plugin_privileges(remote)
-        yield from self.client.api.upgrade_plugin(
-            self.name,
-            remote,
-            privileges,
-        )
-        self.reload()
+        pass
 
 
 class PluginCollection(Collection):
@@ -146,8 +129,7 @@ class PluginCollection(Collection):
             Returns:
                 (:py:class:`Plugin`): The newly created plugin.
         """
-        self.client.api.create_plugin(name, plugin_data_dir, gzip)
-        return self.get(name)
+        pass
 
     def get(self, name):
         """
@@ -185,11 +167,7 @@ class PluginCollection(Collection):
                 :py:class:`docker.errors.APIError`
                     If the server returns an error.
         """
-        privileges = self.client.api.plugin_privileges(remote_name)
-        it = self.client.api.pull_plugin(remote_name, privileges, local_name)
-        for _data in it:
-            pass
-        return self.get(local_name or remote_name)
+        pass
 
     def list(self):
         """
@@ -202,5 +180,4 @@ class PluginCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        resp = self.client.api.plugins()
-        return [self.prepare_model(r) for r in resp]
+        pass

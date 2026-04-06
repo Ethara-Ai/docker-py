@@ -18,29 +18,7 @@ class SecretApiMixin:
 
             Returns (dict): ID of the newly created secret
         """
-        if not isinstance(data, bytes):
-            data = data.encode('utf-8')
-
-        data = base64.b64encode(data)
-        data = data.decode('ascii')
-        body = {
-            'Data': data,
-            'Name': name,
-            'Labels': labels
-        }
-
-        if driver is not None:
-            if utils.version_lt(self._version, '1.31'):
-                raise errors.InvalidVersion(
-                    'Secret driver is only available for API version > 1.31'
-                )
-
-            body['Driver'] = driver
-
-        url = self._url('/secrets/create')
-        return self._result(
-            self._post_json(url, data=body), True
-        )
+        pass
 
     @utils.minimum_version('1.25')
     @utils.check_resource('id')
@@ -75,10 +53,7 @@ class SecretApiMixin:
                 :py:class:`docker.errors.NotFound`
                     if no secret with that ID exists
         """
-        url = self._url('/secrets/{0}', id)
-        res = self._delete(url)
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.25')
     def secrets(self, filters=None):
@@ -91,8 +66,4 @@ class SecretApiMixin:
 
             Returns (list): A list of secrets
         """
-        url = self._url('/secrets')
-        params = {}
-        if filters:
-            params['filters'] = utils.convert_filters(filters)
-        return self._result(self._get(url, params=params), True)
+        pass

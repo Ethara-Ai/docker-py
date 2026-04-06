@@ -21,7 +21,7 @@ class Config(Model):
             :py:class:`docker.errors.APIError`
                 If config failed to remove.
         """
-        return self.client.api.remove_config(self.id)
+        pass
 
 
 class ConfigCollection(Collection):
@@ -66,5 +66,4 @@ class ConfigCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        resp = self.client.api.configs(**kwargs)
-        return [self.prepare_model(obj) for obj in resp]
+        pass

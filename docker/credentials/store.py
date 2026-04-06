@@ -47,26 +47,18 @@ class Store:
         """ Store credentials for `server`. Raises a `StoreError` if an error
             occurs.
         """
-        data_input = json.dumps({
-            'ServerURL': server,
-            'Username': username,
-            'Secret': secret
-        }).encode('utf-8')
-        return self._execute('store', data_input)
+        pass
 
     def erase(self, server):
         """ Erase credentials for `server`. Raises a `StoreError` if an error
             occurs.
         """
-        if not isinstance(server, bytes):
-            server = server.encode('utf-8')
-        self._execute('erase', server)
+        pass
 
     def list(self):
         """ List stored credentials. Requires v0.4.0+ of the helper.
         """
-        data = self._execute('list', None)
-        return json.loads(data.decode('utf-8'))
+        pass
 
     def _execute(self, subcmd, data_input):
         if self.exe is None:

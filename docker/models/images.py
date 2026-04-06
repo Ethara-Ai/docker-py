@@ -23,8 +23,7 @@ class Image(Model):
         """
         The labels of an image as dictionary.
         """
-        result = self.attrs['Config'].get('Labels')
-        return result or {}
+        pass
 
     @property
     def short_id(self):
@@ -32,19 +31,14 @@ class Image(Model):
         The ID of the image truncated to 12 characters, plus the ``sha256:``
         prefix.
         """
-        if self.id.startswith('sha256:'):
-            return self.id[:19]
-        return self.id[:12]
+        pass
 
     @property
     def tags(self):
         """
         The image's tags.
         """
-        tags = self.attrs.get('RepoTags')
-        if tags is None:
-            tags = []
-        return [tag for tag in tags if tag != '<none>:<none>']
+        pass
 
     def history(self):
         """
@@ -57,7 +51,7 @@ class Image(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.history(self.id)
+        pass
 
     def remove(self, force=False, noprune=False):
         """
@@ -71,11 +65,7 @@ class Image(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.remove_image(
-            self.id,
-            force=force,
-            noprune=noprune,
-        )
+        pass
 
     def save(self, chunk_size=DEFAULT_DATA_CHUNK_SIZE, named=False):
         """
@@ -107,17 +97,7 @@ class Image(Model):
             >>>   f.write(chunk)
             >>> f.close()
         """
-        img = self.id
-        if named:
-            img = self.tags[0] if self.tags else img
-            if isinstance(named, str):
-                if named not in self.tags:
-                    raise InvalidArgument(
-                        f"{named} is not a valid tag for this image"
-                    )
-                img = named
-
-        return self.client.api.get_image(img, chunk_size)
+        pass
 
     def tag(self, repository, tag=None, **kwargs):
         """
@@ -136,7 +116,7 @@ class Image(Model):
         Returns:
             (bool): ``True`` if successful
         """
-        return self.client.api.tag(self.id, repository, tag=tag, **kwargs)
+        pass
 
 
 class RegistryData(Model):
@@ -152,7 +132,7 @@ class RegistryData(Model):
         """
         The ID of the object.
         """
-        return self.attrs['Descriptor']['digest']
+        pass
 
     @property
     def short_id(self):
@@ -160,7 +140,7 @@ class RegistryData(Model):
         The ID of the image truncated to 12 characters, plus the ``sha256:``
         prefix.
         """
-        return self.id[:19]
+        pass
 
     def pull(self, platform=None):
         """
@@ -173,8 +153,7 @@ class RegistryData(Model):
         Returns:
             (:py:class:`Image`): A reference to the pulled image.
         """
-        repository, _ = parse_repository_tag(self.image_name)
-        return self.collection.pull(repository, tag=self.id, platform=platform)
+        pass
 
     def has_platform(self, platform):
         """
@@ -193,20 +172,7 @@ class RegistryData(Model):
             :py:class:`docker.errors.InvalidArgument`
                 If the platform argument is not a valid descriptor.
         """
-        if platform and not isinstance(platform, dict):
-            parts = platform.split('/')
-            if len(parts) > 3 or len(parts) < 1:
-                raise InvalidArgument(
-                    f'"{platform}" is not a valid platform descriptor'
-                )
-            platform = {'os': parts[0]}
-            if len(parts) > 2:
-                platform['variant'] = parts[2]
-            if len(parts) > 1:
-                platform['architecture'] = parts[1]
-        return normalize_platform(
-            platform, self.client.version()
-        ) in self.attrs['Platforms']
+        pass
 
     def reload(self):
         self.attrs = self.client.api.inspect_distribution(self.image_name)
@@ -293,26 +259,7 @@ class ImageCollection(Collection):
             ``TypeError``
                 If neither ``path`` nor ``fileobj`` is specified.
         """
-        resp = self.client.api.build(**kwargs)
-        if isinstance(resp, str):
-            return self.get(resp)
-        last_event = None
-        image_id = None
-        result_stream, internal_stream = itertools.tee(json_stream(resp))
-        for chunk in internal_stream:
-            if 'error' in chunk:
-                raise BuildError(chunk['error'], result_stream)
-            if 'stream' in chunk:
-                match = re.search(
-                    r'(^Successfully built |sha256:)([0-9a-f]+)$',
-                    chunk['stream']
-                )
-                if match:
-                    image_id = match.group(2)
-            last_event = chunk
-        if image_id:
-            return (self.get(image_id), result_stream)
-        raise BuildError(last_event or 'Unknown', result_stream)
+        pass
 
     def get(self, name):
         """
@@ -349,12 +296,7 @@ class ImageCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return RegistryData(
-            image_name=name,
-            attrs=self.client.api.inspect_distribution(name, auth_config),
-            client=self.client,
-            collection=self,
-        )
+        pass
 
     def list(self, name=None, all=False, filters=None):
         """
@@ -377,8 +319,7 @@ class ImageCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        resp = self.client.api.images(name=name, all=all, filters=filters)
-        return [self.get(r["Id"]) for r in resp]
+        pass
 
     def load(self, data):
         """
@@ -450,29 +391,7 @@ class ImageCollection(Collection):
             >>> # Pull all tags in the busybox repo
             >>> images = client.images.pull('busybox', all_tags=True)
         """
-        repository, image_tag = parse_repository_tag(repository)
-        tag = tag or image_tag or 'latest'
-
-        if 'stream' in kwargs:
-            warnings.warn(
-                '`stream` is not a valid parameter for this method'
-                ' and will be overridden',
-                stacklevel=1,
-            )
-            del kwargs['stream']
-
-        pull_log = self.client.api.pull(
-            repository, tag=tag, stream=True, all_tags=all_tags, **kwargs
-        )
-        for _ in pull_log:
-            # We don't do anything with the logs, but we need
-            # to keep the connection alive and wait for the image
-            # to be pulled.
-            pass
-        if not all_tags:
-            sep = '@' if tag.startswith('sha256:') else ':'
-            return self.get(f'{repository}{sep}{tag}')
-        return self.list(repository)
+        pass
 
     def push(self, repository, tag=None, **kwargs):
         return self.client.api.push(repository, tag=tag, **kwargs)

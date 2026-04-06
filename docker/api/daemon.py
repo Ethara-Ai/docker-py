@@ -18,8 +18,7 @@ class DaemonApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url('/system/df')
-        return self._result(self._get(url), True)
+        pass
 
     def events(self, since=None, until=None, filters=None, decode=None):
         """
@@ -58,27 +57,7 @@ class DaemonApiMixin:
             >>> # and cancel from another thread
             >>> events.close()
         """
-
-        if isinstance(since, datetime):
-            since = utils.datetime_to_timestamp(since)
-
-        if isinstance(until, datetime):
-            until = utils.datetime_to_timestamp(until)
-
-        if filters:
-            filters = utils.convert_filters(filters)
-
-        params = {
-            'since': since,
-            'until': until,
-            'filters': filters
-        }
-        url = self._url('/events')
-
-        response = self._get(url, params=params, stream=True, timeout=None)
-        stream = self._stream_helper(response, decode=decode)
-
-        return types.CancellableStream(stream, response)
+        pass
 
     def info(self):
         """
@@ -118,38 +97,7 @@ class DaemonApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        # If we don't have any auth data so far, try reloading the config file
-        # one more time in case anything showed up in there.
-        # If dockercfg_path is passed check to see if the config file exists,
-        # if so load that config.
-        if dockercfg_path and os.path.exists(dockercfg_path):
-            self._auth_configs = auth.load_config(
-                dockercfg_path, credstore_env=self.credstore_env
-            )
-        elif not self._auth_configs or self._auth_configs.is_empty:
-            self._auth_configs = auth.load_config(
-                credstore_env=self.credstore_env
-            )
-
-        authcfg = self._auth_configs.resolve_authconfig(registry)
-        # If we found an existing auth config for this registry and username
-        # combination, we can return it immediately unless reauth is requested.
-        if authcfg and authcfg.get('username', None) == username \
-                and not reauth:
-            return authcfg
-
-        req_data = {
-            'username': username,
-            'password': password,
-            'email': email,
-            'serveraddress': registry,
-        }
-
-        response = self._post_json(self._url('/auth'), data=req_data)
-        if response.status_code == 200:
-            self._auth_configs.add_auth(registry or auth.INDEX_NAME, req_data)
-        return self._result(response, json=True)
+        pass
 
     def ping(self):
         """
@@ -163,7 +111,7 @@ class DaemonApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self._result(self._get(self._url('/_ping'))) == 'OK'
+        pass
 
     def version(self, api_version=True):
         """
@@ -177,5 +125,4 @@ class DaemonApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url("/version", versioned_api=api_version)
-        return self._result(self._get(url), json=True)
+        pass

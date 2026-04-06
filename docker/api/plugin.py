@@ -16,13 +16,7 @@ class PluginApiMixin:
             Returns:
                 ``True`` if successful
         """
-        url = self._url('/plugins/{0}/set', name)
-        data = options
-        if isinstance(data, dict):
-            data = [f'{k}={v}' for k, v in data.items()]
-        res = self._post_json(url, data=data)
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.25')
     def create_plugin(self, name, plugin_data_dir, gzip=False):
@@ -40,15 +34,7 @@ class PluginApiMixin:
             Returns:
                 ``True`` if successful
         """
-        url = self._url('/plugins/create')
-
-        with utils.create_archive(
-            root=plugin_data_dir, gzip=gzip,
-            files=set(utils.build.walk(plugin_data_dir, []))
-        ) as archv:
-            res = self._post(url, params={'name': name}, data=archv)
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.25')
     def disable_plugin(self, name, force=False):
@@ -63,10 +49,7 @@ class PluginApiMixin:
             Returns:
                 ``True`` if successful
         """
-        url = self._url('/plugins/{0}/disable', name)
-        res = self._post(url, params={'force': force})
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.25')
     def enable_plugin(self, name, timeout=0):
@@ -81,11 +64,7 @@ class PluginApiMixin:
             Returns:
                 ``True`` if successful
         """
-        url = self._url('/plugins/{0}/enable', name)
-        params = {'timeout': timeout}
-        res = self._post(url, params=params)
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.25')
     def inspect_plugin(self, name):
@@ -121,24 +100,7 @@ class PluginApiMixin:
             Returns:
                 An iterable object streaming the decoded API logs
         """
-        url = self._url('/plugins/pull')
-        params = {
-            'remote': remote,
-        }
-        if name:
-            params['name'] = name
-
-        headers = {}
-        registry, repo_name = auth.resolve_repository_name(remote)
-        header = auth.get_config_header(self, registry)
-        if header:
-            headers['X-Registry-Auth'] = header
-        response = self._post_json(
-            url, params=params, headers=headers, data=privileges,
-            stream=True
-        )
-        self._raise_for_status(response)
-        return self._stream_helper(response, decode=True)
+        pass
 
     @utils.minimum_version('1.25')
     def plugins(self):
@@ -148,8 +110,7 @@ class PluginApiMixin:
             Returns:
                 A list of dicts, one per plugin
         """
-        url = self._url('/plugins')
-        return self._result(self._get(url), True)
+        pass
 
     @utils.minimum_version('1.25')
     def plugin_privileges(self, name):
@@ -165,20 +126,7 @@ class PluginApiMixin:
                 permissions
 
         """
-        params = {
-            'remote': name,
-        }
-
-        headers = {}
-        registry, repo_name = auth.resolve_repository_name(name)
-        header = auth.get_config_header(self, registry)
-        if header:
-            headers['X-Registry-Auth'] = header
-
-        url = self._url('/plugins/privileges')
-        return self._result(
-            self._get(url, params=params, headers=headers), True
-        )
+        pass
 
     @utils.minimum_version('1.25')
     @utils.check_resource('name')
@@ -193,16 +141,7 @@ class PluginApiMixin:
             Returns:
                 ``True`` if successful
         """
-        url = self._url('/plugins/{0}/pull', name)
-
-        headers = {}
-        registry, repo_name = auth.resolve_repository_name(name)
-        header = auth.get_config_header(self, registry)
-        if header:
-            headers['X-Registry-Auth'] = header
-        res = self._post(url, headers=headers)
-        self._raise_for_status(res)
-        return self._stream_helper(res, decode=True)
+        pass
 
     @utils.minimum_version('1.25')
     @utils.check_resource('name')
@@ -219,10 +158,7 @@ class PluginApiMixin:
             Returns:
                 ``True`` if successful
         """
-        url = self._url('/plugins/{0}', name)
-        res = self._delete(url, params={'force': force})
-        self._raise_for_status(res)
-        return True
+        pass
 
     @utils.minimum_version('1.26')
     @utils.check_resource('name')
@@ -242,20 +178,4 @@ class PluginApiMixin:
             Returns:
                 An iterable object streaming the decoded API logs
         """
-
-        url = self._url('/plugins/{0}/upgrade', name)
-        params = {
-            'remote': remote,
-        }
-
-        headers = {}
-        registry, repo_name = auth.resolve_repository_name(remote)
-        header = auth.get_config_header(self, registry)
-        if header:
-            headers['X-Registry-Auth'] = header
-        response = self._post_json(
-            url, params=params, headers=headers, data=privileges,
-            stream=True
-        )
-        self._raise_for_status(response)
-        return self._stream_helper(response, decode=True)
+        pass

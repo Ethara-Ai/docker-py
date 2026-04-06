@@ -30,41 +30,28 @@ class Container(Model):
         """
         The name of the container.
         """
-        if self.attrs.get('Name') is not None:
-            return self.attrs['Name'].lstrip('/')
+        pass
 
     @property
     def image(self):
         """
         The image of the container.
         """
-        image_id = self.attrs.get('ImageID', self.attrs['Image'])
-        if image_id is None:
-            return None
-        return self.client.images.get(image_id.split(':')[1])
+        pass
 
     @property
     def labels(self):
         """
         The labels of a container as dictionary.
         """
-        try:
-            result = self.attrs['Config'].get('Labels')
-            return result or {}
-        except KeyError as ke:
-            raise DockerException(
-                'Label data is not available for sparse objects. Call reload()'
-                ' to retrieve all information'
-            ) from ke
+        pass
 
     @property
     def status(self):
         """
         The status of the container. For example, ``running``, or ``exited``.
         """
-        if isinstance(self.attrs['State'], dict):
-            return self.attrs['State']['Status']
-        return self.attrs['State']
+        pass
 
     @property
     def health(self):
@@ -73,14 +60,14 @@ class Container(Model):
 
         For example, ``healthy`, or ``unhealthy`.
         """
-        return self.attrs.get('State', {}).get('Health', {}).get('Status', 'unknown')
+        pass
 
     @property
     def ports(self):
         """
         The ports that the container exposes as a dictionary.
         """
-        return self.attrs.get('NetworkSettings', {}).get('Ports', {})
+        pass
 
     def attach(self, **kwargs):
         """
@@ -106,7 +93,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.attach(self.id, **kwargs)
+        pass
 
     def attach_socket(self, **kwargs):
         """
@@ -122,7 +109,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.attach_socket(self.id, **kwargs)
+        pass
 
     def commit(self, repository=None, tag=None, **kwargs):
         """
@@ -145,10 +132,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        resp = self.client.api.commit(self.id, repository=repository, tag=tag,
-                                      **kwargs)
-        return self.client.images.get(resp['Id'])
+        pass
 
     def diff(self):
         """
@@ -162,7 +146,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.diff(self.id)
+        pass
 
     def exec_run(self, cmd, stdout=True, stderr=True, stdin=False, tty=False,
                  privileged=False, user='', detach=False, stream=False,
@@ -206,22 +190,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        resp = self.client.api.exec_create(
-            self.id, cmd, stdout=stdout, stderr=stderr, stdin=stdin, tty=tty,
-            privileged=privileged, user=user, environment=environment,
-            workdir=workdir,
-        )
-        exec_output = self.client.api.exec_start(
-            resp['Id'], detach=detach, tty=tty, stream=stream, socket=socket,
-            demux=demux
-        )
-        if socket or stream:
-            return ExecResult(None, exec_output)
-
-        return ExecResult(
-            self.client.api.exec_inspect(resp['Id'])['ExitCode'],
-            exec_output
-        )
+        pass
 
     def export(self, chunk_size=DEFAULT_DATA_CHUNK_SIZE):
         """
@@ -239,7 +208,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.export(self.id, chunk_size)
+        pass
 
     def get_archive(self, path, chunk_size=DEFAULT_DATA_CHUNK_SIZE,
                     encode_stream=False):
@@ -274,8 +243,7 @@ class Container(Model):
             ...    f.write(chunk)
             >>> f.close()
         """
-        return self.client.api.get_archive(self.id, path,
-                                           chunk_size, encode_stream)
+        pass
 
     def kill(self, signal=None):
         """
@@ -288,8 +256,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        return self.client.api.kill(self.id, signal=signal)
+        pass
 
     def logs(self, **kwargs):
         """
@@ -320,7 +287,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.logs(self.id, **kwargs)
+        pass
 
     def pause(self):
         """
@@ -330,7 +297,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.pause(self.id)
+        pass
 
     def put_archive(self, path, data):
         """
@@ -348,7 +315,7 @@ class Container(Model):
         Raises:
             :py:class:`~docker.errors.APIError` If an error occurs.
         """
-        return self.client.api.put_archive(self.id, path, data)
+        pass
 
     def remove(self, **kwargs):
         """
@@ -365,7 +332,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.remove_container(self.id, **kwargs)
+        pass
 
     def rename(self, name):
         """
@@ -378,7 +345,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.rename(self.id, name)
+        pass
 
     def resize(self, height, width):
         """
@@ -392,7 +359,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.resize(self.id, height, width)
+        pass
 
     def restart(self, **kwargs):
         """
@@ -407,7 +374,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.restart(self.id, **kwargs)
+        pass
 
     def start(self, **kwargs):
         """
@@ -418,7 +385,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.start(self.id, **kwargs)
+        pass
 
     def stats(self, **kwargs):
         """
@@ -436,7 +403,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.stats(self.id, **kwargs)
+        pass
 
     def stop(self, **kwargs):
         """
@@ -450,7 +417,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.stop(self.id, **kwargs)
+        pass
 
     def top(self, **kwargs):
         """
@@ -466,7 +433,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.top(self.id, **kwargs)
+        pass
 
     def unpause(self):
         """
@@ -476,7 +443,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.unpause(self.id)
+        pass
 
     def update(self, **kwargs):
         """
@@ -526,7 +493,7 @@ class Container(Model):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        return self.client.api.wait(self.id, **kwargs)
+        pass
 
 
 class ContainerCollection(Collection):
@@ -848,68 +815,7 @@ class ContainerCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if isinstance(image, Image):
-            image = image.id
-        stream = kwargs.pop('stream', False)
-        detach = kwargs.pop('detach', False)
-        platform = kwargs.get('platform', None)
-
-        if detach and remove:
-            if version_gte(self.client.api._version, '1.25'):
-                kwargs["auto_remove"] = True
-            else:
-                raise RuntimeError("The options 'detach' and 'remove' cannot "
-                                   "be used together in api versions < 1.25.")
-
-        if kwargs.get('network') and kwargs.get('network_mode'):
-            raise RuntimeError(
-                'The options "network" and "network_mode" can not be used '
-                'together.'
-            )
-
-        if kwargs.get('networking_config') and not kwargs.get('network'):
-            raise RuntimeError(
-                'The option "networking_config" can not be used '
-                'without "network".'
-            )
-
-        try:
-            container = self.create(image=image, command=command,
-                                    detach=detach, **kwargs)
-        except ImageNotFound:
-            self.client.images.pull(image, platform=platform)
-            container = self.create(image=image, command=command,
-                                    detach=detach, **kwargs)
-
-        container.start()
-
-        if detach:
-            return container
-
-        logging_driver = container.attrs['HostConfig']['LogConfig']['Type']
-
-        out = None
-        if logging_driver == 'json-file' or logging_driver == 'journald':
-            out = container.logs(
-                stdout=stdout, stderr=stderr, stream=True, follow=True
-            )
-
-        exit_status = container.wait()['StatusCode']
-        if exit_status != 0:
-            out = None
-            if not kwargs.get('auto_remove'):
-                out = container.logs(stdout=False, stderr=True)
-
-        if remove:
-            container.remove()
-        if exit_status != 0:
-            raise ContainerError(
-                container, exit_status, command, image, out
-            )
-
-        if stream or out is None:
-            return out
-        return b''.join(out)
+        pass
 
     def create(self, image, command=None, **kwargs):
         """
@@ -927,14 +833,7 @@ class ContainerCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        if isinstance(image, Image):
-            image = image.id
-        kwargs['image'] = image
-        kwargs['command'] = command
-        kwargs['version'] = self.client.api._version
-        create_kwargs = _create_container_args(kwargs)
-        resp = self.client.api.create_container(**create_kwargs)
-        return self.get(resp['Id'])
+        pass
 
     def get(self, container_id):
         """
@@ -1007,21 +906,7 @@ class ContainerCollection(Collection):
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        resp = self.client.api.containers(all=all, before=before,
-                                          filters=filters, limit=limit,
-                                          since=since)
-        if sparse:
-            return [self.prepare_model(r) for r in resp]
-        else:
-            containers = []
-            for r in resp:
-                try:
-                    containers.append(self.get(r['Id']))
-                # a container may have been removed while iterating
-                except NotFound:
-                    if not ignore_removed:
-                        raise
-            return containers
+        pass
 
     def prune(self, filters=None):
         return self.client.api.prune_containers(filters=filters)
@@ -1124,62 +1009,7 @@ def _create_container_args(kwargs):
     """
     Convert arguments to create() to arguments to create_container().
     """
-    # Copy over kwargs which can be copied directly
-    create_kwargs = {}
-    for key in copy.copy(kwargs):
-        if key in RUN_CREATE_KWARGS:
-            create_kwargs[key] = kwargs.pop(key)
-    host_config_kwargs = {}
-    for key in copy.copy(kwargs):
-        if key in RUN_HOST_CONFIG_KWARGS:
-            host_config_kwargs[key] = kwargs.pop(key)
-
-    # Process kwargs which are split over both create and host_config
-    ports = kwargs.pop('ports', {})
-    if ports:
-        host_config_kwargs['port_bindings'] = ports
-
-    volumes = kwargs.pop('volumes', {})
-    if volumes:
-        host_config_kwargs['binds'] = volumes
-
-    network = kwargs.pop('network', None)
-    networking_config = kwargs.pop('networking_config', None)
-    if network:
-        if networking_config:
-            # Sanity check: check if the network is defined in the
-            # networking config dict, otherwise switch to None
-            if network not in networking_config:
-                networking_config = None
-
-        create_kwargs['networking_config'] = NetworkingConfig(
-            networking_config
-        ) if networking_config else {network: None}
-        host_config_kwargs['network_mode'] = network
-
-    # All kwargs should have been consumed by this point, so raise
-    # error if any are left
-    if kwargs:
-        raise create_unexpected_kwargs_error('run', kwargs)
-
-    create_kwargs['host_config'] = HostConfig(**host_config_kwargs)
-
-    # Fill in any kwargs which need processing by create_host_config first
-    port_bindings = create_kwargs['host_config'].get('PortBindings')
-    if port_bindings:
-        # sort to make consistent for tests
-        create_kwargs['ports'] = [tuple(p.split('/', 1))
-                                  for p in sorted(port_bindings.keys())]
-    if volumes:
-        if isinstance(volumes, dict):
-            create_kwargs['volumes'] = [
-                v.get('bind') for v in volumes.values()
-            ]
-        else:
-            create_kwargs['volumes'] = [
-                _host_volume_from_bind(v) for v in volumes
-            ]
-    return create_kwargs
+    pass
 
 
 def _host_volume_from_bind(bind):

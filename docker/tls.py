@@ -58,10 +58,4 @@ class TLSConfig:
         """
         Configure a client with these TLS options.
         """
-        if self.verify and self.ca_cert:
-            client.verify = self.ca_cert
-        else:
-            client.verify = self.verify
-
-        if self.cert:
-            client.cert = self.cert
+        pass

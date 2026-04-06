@@ -35,8 +35,7 @@ class ImageApiMixin:
             >>>   f.write(chunk)
             >>> f.close()
         """
-        res = self._get(self._url("/images/{0}/get", image), stream=True)
-        return self._stream_raw_result(res, chunk_size, False)
+        pass
 
     @utils.check_resource('image')
     def history(self, image):
@@ -53,8 +52,7 @@ class ImageApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        res = self._get(self._url("/images/{0}/history", image))
-        return self._result(res, True)
+        pass
 
     def images(self, name=None, quiet=False, all=False, filters=None):
         """
@@ -78,26 +76,7 @@ class ImageApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {
-            'only_ids': 1 if quiet else 0,
-            'all': 1 if all else 0,
-        }
-        if name:
-            if utils.version_lt(self._version, '1.25'):
-                # only use "filter" on API 1.24 and under, as it is deprecated
-                params['filter'] = name
-            else:
-                if filters:
-                    filters['reference'] = name
-                else:
-                    filters = {'reference': name}
-        if filters:
-            params['filters'] = utils.convert_filters(filters)
-        res = self._result(self._get(self._url("/images/json"), params=params),
-                           True)
-        if quiet:
-            return [x['Id'] for x in res]
-        return res
+        pass
 
     def import_image(self, src=None, repository=None, tag=None, image=None,
                      changes=None, stream_src=False):
@@ -120,36 +99,7 @@ class ImageApiMixin:
             image (str): Use another image like the ``FROM`` Dockerfile
                 parameter
         """
-        if not (src or image):
-            raise errors.DockerException(
-                'Must specify src or image to import from'
-            )
-        u = self._url('/images/create')
-
-        params = _import_image_params(
-            repository, tag, image,
-            src=(src if isinstance(src, str) else None),
-            changes=changes
-        )
-        headers = {'Content-Type': 'application/tar'}
-
-        if image or params.get('fromSrc') != '-':  # from image or URL
-            return self._result(
-                self._post(u, data=None, params=params)
-            )
-        elif isinstance(src, str):  # from file path
-            with open(src, 'rb') as f:
-                return self._result(
-                    self._post(
-                        u, data=f, params=params, headers=headers, timeout=None
-                    )
-                )
-        else:  # from raw data
-            if stream_src:
-                headers['Transfer-Encoding'] = 'chunked'
-            return self._result(
-                self._post(u, data=src, params=params, headers=headers)
-            )
+        pass
 
     def import_image_from_data(self, data, repository=None, tag=None,
                                changes=None):
@@ -162,17 +112,7 @@ class ImageApiMixin:
             repository (str): The repository to create
             tag (str): The tag to apply
         """
-
-        u = self._url('/images/create')
-        params = _import_image_params(
-            repository, tag, src='-', changes=changes
-        )
-        headers = {'Content-Type': 'application/tar'}
-        return self._result(
-            self._post(
-                u, data=data, params=params, headers=headers, timeout=None
-            )
-        )
+        pass
 
     def import_image_from_file(self, filename, repository=None, tag=None,
                                changes=None):
@@ -188,10 +128,7 @@ class ImageApiMixin:
         Raises:
             IOError: File does not exist.
         """
-
-        return self.import_image(
-            src=filename, repository=repository, tag=tag, changes=changes
-        )
+        pass
 
     def import_image_from_stream(self, stream, repository=None, tag=None,
                                  changes=None):
@@ -211,9 +148,7 @@ class ImageApiMixin:
             repository (str): The repository to create
             tag (str): The tag to apply
         """
-        return self.import_image(
-            src=url, repository=repository, tag=tag, changes=changes
-        )
+        pass
 
     def import_image_from_image(self, image, repository=None, tag=None,
                                 changes=None):
@@ -227,9 +162,7 @@ class ImageApiMixin:
             repository (str): The repository to create
             tag (str): The tag to apply
         """
-        return self.import_image(
-            image=image, repository=repository, tag=tag, changes=changes
-        )
+        pass
 
     @utils.check_resource('image')
     def inspect_image(self, image):
@@ -271,22 +204,7 @@ class ImageApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        registry, _ = auth.resolve_repository_name(image)
-
-        headers = {}
-        if auth_config is None:
-            header = auth.get_config_header(self, registry)
-            if header:
-                headers['X-Registry-Auth'] = header
-        else:
-            log.debug('Sending supplied auth config')
-            headers['X-Registry-Auth'] = auth.encode_header(auth_config)
-
-        url = self._url("/distribution/{0}/json", image)
-
-        return self._result(
-            self._get(url, headers=headers), True
-        )
+        pass
 
     def load_image(self, data, quiet=None):
         """
@@ -342,11 +260,7 @@ class ImageApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        url = self._url("/images/prune")
-        params = {}
-        if filters is not None:
-            params['filters'] = utils.convert_filters(filters)
-        return self._result(self._post(url, params=params), True)
+        pass
 
     def pull(self, repository, tag=None, stream=False, auth_config=None,
              decode=False, platform=None, all_tags=False):
@@ -392,46 +306,7 @@ class ImageApiMixin:
             }
 
         """
-        repository, image_tag = utils.parse_repository_tag(repository)
-        tag = tag or image_tag or 'latest'
-
-        if all_tags:
-            tag = None
-
-        registry, repo_name = auth.resolve_repository_name(repository)
-
-        params = {
-            'tag': tag,
-            'fromImage': repository
-        }
-        headers = {}
-
-        if auth_config is None:
-            header = auth.get_config_header(self, registry)
-            if header:
-                headers['X-Registry-Auth'] = header
-        else:
-            log.debug('Sending supplied auth config')
-            headers['X-Registry-Auth'] = auth.encode_header(auth_config)
-
-        if platform is not None:
-            if utils.version_lt(self._version, '1.32'):
-                raise errors.InvalidVersion(
-                    'platform was only introduced in API version 1.32'
-                )
-            params['platform'] = platform
-
-        response = self._post(
-            self._url('/images/create'), params=params, headers=headers,
-            stream=stream, timeout=None
-        )
-
-        self._raise_for_status(response)
-
-        if stream:
-            return self._stream_helper(response, decode=decode)
-
-        return self._result(response)
+        pass
 
     def push(self, repository, tag=None, stream=False, auth_config=None,
              decode=False):
@@ -471,33 +346,7 @@ class ImageApiMixin:
             ...
 
         """
-        if not tag:
-            repository, tag = utils.parse_repository_tag(repository)
-        registry, repo_name = auth.resolve_repository_name(repository)
-        u = self._url("/images/{0}/push", repository)
-        params = {
-            'tag': tag
-        }
-        headers = {}
-
-        if auth_config is None:
-            header = auth.get_config_header(self, registry)
-            if header:
-                headers['X-Registry-Auth'] = header
-        else:
-            log.debug('Sending supplied auth config')
-            headers['X-Registry-Auth'] = auth.encode_header(auth_config)
-
-        response = self._post_json(
-            u, None, headers=headers, stream=stream, params=params
-        )
-
-        self._raise_for_status(response)
-
-        if stream:
-            return self._stream_helper(response, decode=decode)
-
-        return self._result(response)
+        pass
 
     @utils.check_resource('image')
     def remove_image(self, image, force=False, noprune=False):
@@ -509,9 +358,7 @@ class ImageApiMixin:
             force (bool): Force removal of the image
             noprune (bool): Do not delete untagged parents
         """
-        params = {'force': force, 'noprune': noprune}
-        res = self._delete(self._url("/images/{0}", image), params=params)
-        return self._result(res, True)
+        pass
 
     def search(self, term, limit=None):
         """
@@ -561,15 +408,7 @@ class ImageApiMixin:
             >>> client.api.tag('ubuntu', 'localhost:5000/ubuntu', 'latest',
                            force=True)
         """
-        params = {
-            'tag': tag,
-            'repo': repository,
-            'force': 1 if force else 0
-        }
-        url = self._url("/images/{0}/tag", image)
-        res = self._post(url, params=params)
-        self._raise_for_status(res)
-        return res.status_code == 201
+        pass
 
 
 def is_file(src):

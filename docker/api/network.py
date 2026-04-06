@@ -25,17 +25,7 @@ class NetworkApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-
-        if filters is None:
-            filters = {}
-        if names:
-            filters['name'] = names
-        if ids:
-            filters['id'] = ids
-        params = {'filters': utils.convert_filters(filters)}
-        url = self._url("/networks")
-        res = self._get(url, params=params)
-        return self._result(res, json=True)
+        pass
 
     def create_network(self, name, driver=None, options=None, ipam=None,
                        check_duplicate=None, internal=False, labels=None,
@@ -92,64 +82,7 @@ class NetworkApiMixin:
                 >>> client.api.create_network("network1", driver="bridge",
                                                  ipam=ipam_config)
         """
-        if options is not None and not isinstance(options, dict):
-            raise TypeError('options must be a dictionary')
-
-        data = {
-            'Name': name,
-            'Driver': driver,
-            'Options': options,
-            'IPAM': ipam,
-            'CheckDuplicate': check_duplicate,
-        }
-
-        if labels is not None:
-            if version_lt(self._version, '1.23'):
-                raise InvalidVersion(
-                    'network labels were introduced in API 1.23'
-                )
-            if not isinstance(labels, dict):
-                raise TypeError('labels must be a dictionary')
-            data["Labels"] = labels
-
-        if enable_ipv6:
-            if version_lt(self._version, '1.23'):
-                raise InvalidVersion(
-                    'enable_ipv6 was introduced in API 1.23'
-                )
-            data['EnableIPv6'] = True
-
-        if internal:
-            if version_lt(self._version, '1.22'):
-                raise InvalidVersion('Internal networks are not '
-                                     'supported in API version < 1.22')
-            data['Internal'] = True
-
-        if attachable is not None:
-            if version_lt(self._version, '1.24'):
-                raise InvalidVersion(
-                    'attachable is not supported in API version < 1.24'
-                )
-            data['Attachable'] = attachable
-
-        if ingress is not None:
-            if version_lt(self._version, '1.29'):
-                raise InvalidVersion(
-                    'ingress is not supported in API version < 1.29'
-                )
-
-            data['Ingress'] = ingress
-
-        if scope is not None:
-            if version_lt(self._version, '1.30'):
-                raise InvalidVersion(
-                    'scope is not supported in API version < 1.30'
-                )
-            data['Scope'] = scope
-
-        url = self._url("/networks/create")
-        res = self._post_json(url, data=data)
-        return self._result(res, json=True)
+        pass
 
     @minimum_version('1.25')
     def prune_networks(self, filters=None):
@@ -167,11 +100,7 @@ class NetworkApiMixin:
             :py:class:`docker.errors.APIError`
                 If the server returns an error.
         """
-        params = {}
-        if filters:
-            params['filters'] = utils.convert_filters(filters)
-        url = self._url('/networks/prune')
-        return self._result(self._post(url, params=params), True)
+        pass
 
     @check_resource('net_id')
     def remove_network(self, net_id):
@@ -181,9 +110,7 @@ class NetworkApiMixin:
         Args:
             net_id (str): The network's id
         """
-        url = self._url("/networks/{0}", net_id)
-        res = self._delete(url)
-        self._raise_for_status(res)
+        pass
 
     @check_resource('net_id')
     def inspect_network(self, net_id, verbose=None, scope=None):
@@ -238,19 +165,7 @@ class NetworkApiMixin:
             mac_address (str): The MAC address of this container on the
                 network. Defaults to ``None``.
         """
-        data = {
-            "Container": container,
-            "EndpointConfig": self.create_endpoint_config(
-                aliases=aliases, links=links, ipv4_address=ipv4_address,
-                ipv6_address=ipv6_address, link_local_ips=link_local_ips,
-                driver_opt=driver_opt,
-                mac_address=mac_address
-            ),
-        }
-
-        url = self._url("/networks/{0}/connect", net_id)
-        res = self._post_json(url, data=data)
-        self._raise_for_status(res)
+        pass
 
     @check_resource('container')
     def disconnect_container_from_network(self, container, net_id,
@@ -265,13 +180,4 @@ class NetworkApiMixin:
             force (bool): Force the container to disconnect from a network.
                 Default: ``False``
         """
-        data = {"Container": container}
-        if force:
-            if version_lt(self._version, '1.22'):
-                raise InvalidVersion(
-                    'Forced disconnect was introduced in API 1.22'
-                )
-            data['Force'] = force
-        url = self._url("/networks/{0}/disconnect", net_id)
-        res = self._post_json(url, data=data)
-        self._raise_for_status(res)
+        pass
